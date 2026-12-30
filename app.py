@@ -64,7 +64,14 @@ def create_app(test_config=None):
             "SELECT * FROM recipes ORDER BY id DESC"
         ).fetchall()
         recipes = [_serialize_recipe(row) for row in rows]
-        return jsonify(recipes=recipes, count=len(recipes))
+        query = _normalize_search_text(request.args.get("q", "").strip())
+        if query:
+            recipes = [
+                recipe
+                for recipe in recipes
+                if query in _normalize_search_text(recipe["name"])
+            ]
+        return jsonify(recipes)
 
     @app.post("/api/recipes")
     def create_recipe():
@@ -259,6 +266,10 @@ def _serialize_recipe(row):
         "created_at": row["created_at"],
         "updated_at": row["updated_at"],
     }
+
+
+def _normalize_search_text(value):
+    return value.replace("I", "ı").replace("İ", "i").casefold()
 
 
 def api_error(message, status_code):

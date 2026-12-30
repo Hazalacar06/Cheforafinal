@@ -39,11 +39,21 @@ isteklerde `Content-Type: application/json` başlığı kullanılmalıdır.
 | Metot | Yol | Açıklama |
 | --- | --- | --- |
 | `POST` | `/api/recipes` | Tarif oluşturur; `201` ve `Location` başlığı döndürür |
-| `GET` | `/api/recipes` | Tarifleri `recipes` listesi ve `count` ile döndürür |
+| `GET` | `/api/recipes` | Tarifleri JSON dizisi olarak döndürür; `?q=metin` tarif adında büyük/küçük harfe duyarsız arama yapar |
 | `GET` | `/api/recipes/<id>` | Tarif detayını döndürür |
 | `PUT` | `/api/recipes/<id>` | Tarifin tüm düzenlenebilir alanlarını değiştirir |
 | `PATCH` | `/api/recipes/<id>` | Gönderilen alanları değiştirir |
 | `DELETE` | `/api/recipes/<id>` | Tarifi siler; başarılı işlemde `204` döndürür |
+
+Arama örneği:
+
+```bash
+curl -G http://127.0.0.1:5000/api/recipes \
+  --data-urlencode "q=mercimek"
+```
+
+Tarif listeleme yanıtı doğrudan JSON dizisidir. Boş liste `[]` döner; `q`
+parametresi boş veya yoksa tüm tarifler listelenir.
 
 İstek örneği:
 
@@ -70,3 +80,7 @@ python -m pytest
 Testler geçici SQLite veritabanı kullanır; varsayılan veritabanını değiştirmez.
 Test kapsamı ve çalışma notları için [TEST_NOTLARI.md](TEST_NOTLARI.md)
 dosyasına bakın.
+
+## GitHub
+
+Repository: https://github.com/Hazalacar06/Cheforafinal
