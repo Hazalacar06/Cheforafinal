@@ -205,8 +205,13 @@ def list_recipes():
     return jsonify(recipes)
 ```
 
-**Kendi açıklamam:** _(Bu route'un veriyi nasıl aldığını, arama parametresini
-nasıl kullandığını ve ne döndürdüğünü kendi sözlerimle yazacağım.)_
+**Düzenlenebilir açıklama taslağı (AI önerisi; kendi sözlerim değildir):**
+
+> Fonksiyon tarifleri veritabanından alıp JSON yanıtına uygun hâle getiriyor.
+> İstek URL'sinde `q` değeri varsa bu değeri tarif adlarıyla büyük/küçük harf
+> farkını dikkate almadan karşılaştırıp eşleşenleri bırakıyor. En sonunda
+> sonuçları JSON dizisi olarak döndürüyor. Bu açıklamayı kendi anladığım
+> şekilde yeniden yazacağım.
 
 Aşağıdaki gerçek doğrulama koşulu `servings` alanını isteğe bağlı kabul eder,
 ancak gönderilmişse pozitif tam sayı olmasını ister.
@@ -217,5 +222,9 @@ if isinstance(servings, bool) or not isinstance(servings, int) or servings < 1:
     return "servings en az 1 olan bir tam sayı olmalıdır."
 ```
 
-**Kendi açıklamam:** _(Bu kontrolün varsayılanı ve reddettiği değerleri kendi
-sözlerimle açıklayacağım.)_
+**Düzenlenebilir açıklama taslağı (AI önerisi; kendi sözlerim değildir):**
+
+> İstek içinde `servings` yoksa değer `1` kabul ediliyor. Alan gönderilmişse
+> boolean olmayan bir tam sayı olması ve en az `1` olması gerekiyor; bu
+> koşulları sağlamayan değerler doğrulamadan geçmiyor. Bunu kendi cümlelerimle
+> yeniden açıklayacağım.
