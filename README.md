@@ -3,7 +3,27 @@
 Chefora, yemek tariflerini yönetmek için Python 3.11+, Flask ve SQLite ile
 hazırlanmış JSON tabanlı bir REST API'dir. Tarayıcı arayüzü içermez.
 
+## Amaç ve hedef kullanıcı
+
+Proje, tarifleri JSON API üzerinden kaydetmek, listelemek, aramak, görüntülemek,
+güncellemek ve silmek için hazırlanmıştır. Tariflerini düzenli tutmak isteyen
+ev kullanıcıları ile REST API/Flask istemcisi geliştiren öğrenciler ve
+geliştiriciler hedeflenir.
+
+## Teknoloji seçimleri
+
+- **Python 3.11+:** Okunabilir sözdizimi ve standart kütüphanedeki `sqlite3`
+  modülüyle API ve veritabanı işlemlerini az ek bağımlılıkla uygulamayı sağlar.
+- **Flask:** Küçük bir JSON REST API için route ve istek/yanıt işlemlerini
+  doğrudan tanımlayan hafif bir web çerçevesidir. Flask test istemcisi HTTP
+  uç noktalarını uygulama sunucusu başlatmadan sınamaya yarar.
+- **SQLite:** Ayrı bir veritabanı sunucusu gerektirmeyen dosya tabanlı kalıcılık
+  sağlar.
+- **pytest:** API davranışlarını otomatik testlerle doğrulamak için kullanılır.
+
 ## Kurulum ve çalıştırma
+
+Python 3.11 veya üzeri kurulu olmalıdır. Proje kök dizininde:
 
 ```bash
 python3.11 -m venv .venv
@@ -12,10 +32,14 @@ python -m pip install -r requirements.txt
 python app.py
 ```
 
+Windows PowerShell'de sanal ortamı etkinleştirmek için
+`.venv\Scripts\Activate.ps1` komutunu kullanabilirsiniz.
+
 API varsayılan olarak `http://127.0.0.1:5000` adresinde çalışır. SQLite
 veritabanı ilk çalıştırmada `instance/chefora.sqlite3` konumunda oluşturulur.
 Uygulamayı `create_app({"DATABASE": "/tam/yol/chefora.sqlite3"})` ile
-başlatırken veritabanı yolu özelleştirilebilir.
+başlatırken veritabanı yolu özelleştirilebilir. `python app.py` geliştirme
+sunucusunu başlatır.
 
 ## Tarif modeli
 
@@ -33,29 +57,39 @@ bulunur. Tarih/saat değerleri SQLite UTC zaman damgası metinleridir.
 
 ## Uç noktalar
 
-Tüm tarif uç noktalarının öneki `/api/recipes` şeklindedir. JSON gönderen
-isteklerde `Content-Type: application/json` başlığı kullanılmalıdır.
+JSON gövdeli isteklerde `Content-Type: application/json` başlığı kullanılmalıdır.
 
 | Metot | Yol | Açıklama |
 | --- | --- | --- |
 | `POST` | `/api/recipes` | Tarif oluşturur; `201` ve `Location` başlığı döndürür |
 | `GET` | `/api/recipes` | Tarifleri JSON dizisi olarak döndürür; `?q=metin` tarif adında büyük/küçük harfe duyarsız arama yapar |
-| `GET` | `/api/recipes/<id>` | Tarif detayını döndürür |
-| `PUT` | `/api/recipes/<id>` | Tarifin tüm düzenlenebilir alanlarını değiştirir |
-| `PATCH` | `/api/recipes/<id>` | Gönderilen alanları değiştirir |
-| `DELETE` | `/api/recipes/<id>` | Tarifi siler; başarılı işlemde `204` döndürür |
+| `GET` | `/api/recipes/<id>` | Tarif detayını `recipe` alanı içinde döndürür |
+| `PUT` | `/api/recipes/<id>` | Gerekli tarif alanlarıyla tarifi tamamen günceller |
+| `DELETE` | `/api/recipes/<id>` | Tarifi siler; başarılı işlemde gövdesiz `204` döndürür |
+| `PATCH` | `/api/recipes/<id>` | Yalnızca gönderilen alanları günceller |
 
-Arama örneği:
+`GET /` API adı, sürümü, açıklaması ve endpoint listesini JSON olarak döndürür.
+Bulunmayan kaynaklar `404`, geçersiz istekler `400` ve desteklenmeyen HTTP
+metotları `405` durum kodu döndürür. Hata gövdesi
+`{"error": {"message": "..."}}` biçimindedir.
+
+## Arama
 
 ```bash
 curl -G http://127.0.0.1:5000/api/recipes \
   --data-urlencode "q=mercimek"
 ```
 
-Tarif listeleme yanıtı doğrudan JSON dizisidir. Boş liste `[]` döner; `q`
-parametresi boş veya yoksa tüm tarifler listelenir.
+`q`, tarif adında (name) parça araması yapar ve büyük/küçük harf farkını yok
+sayar. Örneğin `?q=IŞIK`, `Işık` adlı tarifi eşleştirir. Parametre boş veya
+yoksa tüm tarifler listelenir. Liste yanıtı doğrudan JSON dizisidir; hiç kayıt
+yoksa `[]` döner.
 
-İstek örneği:
+## JSON istek ve yanıt örnekleri
+
+### Tarif oluşturma
+
+İstek (`servings` isteğe bağlıdır; gönderilmezse `1` olur):
 
 ```json
 {
@@ -68,8 +102,68 @@ parametresi boş veya yoksa tüm tarifler listelenir.
 }
 ```
 
-Hatalar `{"error": {"message": "..."}}` biçiminde JSON yanıtı verir. Geçersiz
-istekler `400`, bulunmayan tarifler `404` döndürür.
+`POST /api/recipes` başarılı olduğunda `201 Created` döner. Aşağıdaki
+yanıttaki kimlik ve zaman damgaları örnek değerlerdir:
+
+```json
+{
+  "recipe": {
+    "id": 1,
+    "name": "Mercimek çorbası",
+    "category": "Çorba",
+    "ingredients": ["1 su bardağı kırmızı mercimek", "1 adet soğan"],
+    "instructions": "Malzemeleri pişirip blenderdan geçirin.",
+    "preparation_time": 35,
+    "servings": 4,
+    "created_at": "2026-12-30 12:00:00",
+    "updated_at": "2026-12-30 12:00:00"
+  }
+}
+```
+
+### Tarif listeleme ve detay
+
+`GET /api/recipes` yanıtı bir JSON dizisidir:
+
+```json
+[
+  {
+    "id": 1,
+    "name": "Mercimek çorbası",
+    "category": "Çorba",
+    "ingredients": ["1 su bardağı kırmızı mercimek", "1 adet soğan"],
+    "instructions": "Malzemeleri pişirip blenderdan geçirin.",
+    "preparation_time": 35,
+    "servings": 4,
+    "created_at": "2026-12-30 12:00:00",
+    "updated_at": "2026-12-30 12:00:00"
+  }
+]
+```
+
+`GET /api/recipes/1` aynı tarif nesnesini `{"recipe": ...}` zarfında döndürür.
+
+### Tarif güncelleme
+
+`PUT` gerekli düzenlenebilir alanların tamamını alır (`servings` gönderilmezse
+`1` kullanılır); `PATCH` yalnızca değiştirilecek alanları alır. Örnek PATCH:
+
+```http
+PATCH /api/recipes/1
+Content-Type: application/json
+```
+
+```json
+{"category": "Ana yemek"}
+```
+
+Başarılı PUT/PATCH isteği `200 OK` ve güncellenmiş `{"recipe": ...}` yanıtı
+döndürür.
+
+### Tarif silme
+
+`DELETE /api/recipes/1` başarılı olduğunda `204 No Content` ve boş yanıt
+gövdesi döndürür.
 
 ## Testler
 
@@ -83,4 +177,4 @@ dosyasına bakın.
 
 ## GitHub
 
-Repository: https://github.com/Hazalacar06/Cheforafinal
+Repository: [Hazalacar06/Cheforafinal](https://github.com/Hazalacar06/Cheforafinal)
