@@ -205,13 +205,9 @@ def list_recipes():
     return jsonify(recipes)
 ```
 
-**Düzenlenebilir açıklama taslağı (AI önerisi; kendi sözlerim değildir):**
+**GET /api/recipes açıklamam:**
 
-> Fonksiyon tarifleri veritabanından alıp JSON yanıtına uygun hâle getiriyor.
-> İstek URL'sinde `q` değeri varsa bu değeri tarif adlarıyla büyük/küçük harf
-> farkını dikkate almadan karşılaştırıp eşleşenleri bırakıyor. En sonunda
-> sonuçları JSON dizisi olarak döndürüyor. Bu açıklamayı kendi anladığım
-> şekilde yeniden yazacağım.
+> Bu fonksiyon veritabanında kayıtlı olan yemek tariflerini getiriyor. Eğer kullanıcı arama yapmak isterse q parametresiyle tarif arayabiliyor. Girilen kelimeye uygun tarifler bulunup sonuçlar JSON şeklinde gösteriliyor.
 
 Aşağıdaki gerçek doğrulama koşulu `servings` alanını isteğe bağlı kabul eder,
 ancak gönderilmişse pozitif tam sayı olmasını ister.
@@ -222,9 +218,6 @@ if isinstance(servings, bool) or not isinstance(servings, int) or servings < 1:
     return "servings en az 1 olan bir tam sayı olmalıdır."
 ```
 
-**Düzenlenebilir açıklama taslağı (AI önerisi; kendi sözlerim değildir):**
+**servings doğrulama açıklamam:**
 
-> İstek içinde `servings` yoksa değer `1` kabul ediliyor. Alan gönderilmişse
-> boolean olmayan bir tam sayı olması ve en az `1` olması gerekiyor; bu
-> koşulları sağlamayan değerler doğrulamadan geçmiyor. Bunu kendi cümlelerimle
-> yeniden açıklayacağım.
+> Servings, tarifin kaç kişilik olduğunu belirtiyor. Kullanıcı bu alanı doldurmazsa sistem otomatik olarak 1 değerini veriyor. Eğer kullanıcı bir değer girerse bunun pozitif bir tam sayı olması gerekiyor. Yazı, sıfır, negatif sayı veya boolean değerler kabul edilmiyor.
